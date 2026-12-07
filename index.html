@@ -2259,6 +2259,251 @@
       align-items: center;
     }
 
+    /* ============================================================
+       FULLSCREEN GAME SCREEN (Expands seamlessly from Story Modal)
+       ============================================================ */
+    .game-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 145;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: #0d0f14;
+      color: #f4f6fb;
+      cursor: auto;
+      will-change: clip-path, opacity;
+    }
+
+    .game-stage.open {
+      display: flex;
+    }
+
+    .game-bg-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .game-bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      filter: brightness(0.68) saturate(1.04);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .game-bg-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 35%, rgba(13, 15, 20, 0.12) 0%, rgba(13, 15, 20, 0.62) 100%),
+        linear-gradient(180deg, rgba(13, 15, 20, 0.52) 0%, rgba(13, 15, 20, 0.10) 38%, rgba(13, 15, 20, 0.86) 100%);
+    }
+
+    /* White continuity veil inherited from #detailModal on Frame 0, dissolving smoothly into the game world */
+    .game-morph-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .game-topbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 28px;
+      gap: 16px;
+      will-change: transform, opacity;
+    }
+
+    .game-topbar-left,
+    .game-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .game-pill-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 26, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(255, 255, 255, 0.90);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .game-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .game-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .game-pill-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .game-meta-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 0 4px;
+    }
+
+    .game-title-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 42vw;
+    }
+
+    .game-node-badge {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+    }
+
+    .game-bottom-dock {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      padding: 0 28px 34px;
+      display: flex;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    .game-dialogue-card {
+      width: min(740px, 100%);
+      padding: 24px 26px 22px;
+      border-radius: 12px;
+      background: rgba(14, 16, 22, 0.74);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .game-dialogue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-speaker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .game-proto-tag {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.36);
+      letter-spacing: 0.04em;
+    }
+
+    .game-passage {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.72;
+      color: rgba(255, 255, 255, 0.92);
+      min-height: 54px;
+    }
+
+    .game-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .game-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.92);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .game-choice-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.34);
+      transform: translateX(4px);
+    }
+
+    .game-choice-index {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.42);
+      margin-right: 8px;
+    }
+
+    .game-end-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 4px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.50);
+    }
+
     @media (max-width: 900px) {
       .nav-dock {
         gap: 10px;
@@ -2548,6 +2793,45 @@
         </div>
       </div>
     </div>
+
+    <!-- FULLSCREEN GAME STAGE (Placeholder Interactive Scene expanded from Story Modal) -->
+    <section id="gameStage" class="game-stage" aria-label="Interactive Story Game" aria-hidden="true">
+      <div class="game-bg-wrap" aria-hidden="true">
+        <img id="gameBgImg" class="game-bg-img" src="./assets/cover-tram.png" alt="" />
+        <div class="game-bg-scrim"></div>
+      </div>
+
+      <header id="gameTopbar" class="game-topbar">
+        <div class="game-topbar-left">
+          <button id="gameBackBtn" class="game-pill-btn" type="button" title="Back to Story (Esc)">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M9.8 3.2L5 8l4.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Back</span>
+          </button>
+          <div class="game-meta-pill">
+            <span id="gameTitleText" class="game-title-text"></span>
+            <span id="gameNodeBadge" class="game-node-badge">NODE 01</span>
+          </div>
+        </div>
+        <div class="game-topbar-right">
+          <button id="gameRestartBtn" class="game-pill-btn" type="button">Restart</button>
+        </div>
+      </header>
+
+      <div id="gameBottomDock" class="game-bottom-dock">
+        <div class="game-dialogue-card">
+          <div class="game-dialogue-head">
+            <span id="gameSpeaker" class="game-speaker">PROLOGUE · SCENE 01</span>
+            <span class="game-proto-tag">INTERACTIVE PROTOTYPE</span>
+          </div>
+          <p id="gamePassage" class="game-passage"></p>
+          <div id="gameChoices" class="game-choices"></div>
+        </div>
+      </div>
+
+      <div id="gameMorphVeil" class="game-morph-veil" aria-hidden="true"></div>
+    </section>
       </div>
     </div>
   </div>
@@ -3464,6 +3748,8 @@
       modalTimeline: null,
       modalOriginRect: null,
       modalSourceKey: null,  // virtualKey of clicked 3D card hidden during true single-element Card -> Modal morph
+      gameOpen: false,       // true when fullscreen Game Stage is expanded from the story modal
+      gameTimeline: null,
       debugOpen: false,
       lockPreviewHover: false,
 
@@ -3986,6 +4272,20 @@
     const playCursorMirrorCover = document.getElementById('playCursorMirrorCover');
     const playCursorCover = document.getElementById('playCursorCover');
     const playCursorFg = document.getElementById('playCursorFg');
+
+    // Fullscreen Game Stage DOM
+    const gameStage = document.getElementById('gameStage');
+    const gameBgImg = document.getElementById('gameBgImg');
+    const gameTopbar = document.getElementById('gameTopbar');
+    const gameBackBtn = document.getElementById('gameBackBtn');
+    const gameRestartBtn = document.getElementById('gameRestartBtn');
+    const gameTitleText = document.getElementById('gameTitleText');
+    const gameNodeBadge = document.getElementById('gameNodeBadge');
+    const gameBottomDock = document.getElementById('gameBottomDock');
+    const gameSpeaker = document.getElementById('gameSpeaker');
+    const gamePassage = document.getElementById('gamePassage');
+    const gameChoices = document.getElementById('gameChoices');
+    const gameMorphVeil = document.getElementById('gameMorphVeil');
 
     /* ============================================================
        CURATED 7-LANE SPATIAL CORRIDOR FOR INFINITE INDEX k
@@ -7348,6 +7648,17 @@
       const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const finishClose = () => {
+        if (state.gameTimeline) {
+          state.gameTimeline.kill();
+          state.gameTimeline = null;
+        }
+        state.gameOpen = false;
+        if (gameStage) {
+          gameStage.classList.remove('open');
+          gameStage.setAttribute('aria-hidden', 'true');
+          gameStage.style.clipPath = '';
+          gameStage.style.opacity = '';
+        }
         detailModal.classList.remove('reader-active');
         detailBackdrop.classList.remove('open');
         detailBackdrop.setAttribute('aria-hidden', 'true');
@@ -7397,34 +7708,207 @@
       }
     }
 
-    function launchReaderScene() {
-      const story = STORIES.find(s => s.id === state.modalStoryId);
-      if (!story) return;
-      hidePlayCursor();
-      detailModal.classList.add('reader-active');
-      detailOverview.style.display = 'none';
-      readerBox.classList.add('active');
-      readerChapter.textContent = 'PROLOGUE · NODE 01';
-      readerPassage.textContent = story.scene.opening;
-      readerChoices.innerHTML = '';
-
-      story.scene.choices.forEach((choice, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'choice-btn';
-        btn.innerHTML = `<span>${choice.label}</span><span style="opacity:0.4;">→</span>`;
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          readerChapter.textContent = `BRANCH 0${idx + 1} · PROTOTYPE END`;
-          readerPassage.textContent = choice.outcome;
-          readerChoices.innerHTML = `
-            <div style="font-size:12.5px; color:rgba(0,0,0,0.45); padding:4px 2px;">
-              Prototype chapter node completed. Restart scene or close to continue exploring stories.
-            </div>
-          `;
+    function renderGameNode(story, choiceIdx = null) {
+      if (!story || !gamePassage || !gameChoices) return;
+      if (choiceIdx === null) {
+        if (gameNodeBadge) gameNodeBadge.textContent = 'NODE 01';
+        if (gameSpeaker) gameSpeaker.textContent = 'PROLOGUE · SCENE 01';
+        gamePassage.textContent = story.scene.opening;
+        gameChoices.innerHTML = '';
+        story.scene.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'game-choice-btn';
+          btn.innerHTML = `<span><span class="game-choice-index">0${idx + 1}</span>${choice.label}</span><span style="opacity:0.45;">→</span>`;
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            renderGameNode(story, idx);
+          });
+          gameChoices.appendChild(btn);
         });
-        readerChoices.appendChild(btn);
+      } else {
+        const choice = story.scene.choices[choiceIdx];
+        if (!choice) return;
+        if (gameNodeBadge) gameNodeBadge.textContent = `NODE 0${choiceIdx + 2}`;
+        if (gameSpeaker) gameSpeaker.textContent = `BRANCH 0${choiceIdx + 1} · PROTOTYPE SCENE`;
+        gamePassage.textContent = choice.outcome;
+        gameChoices.innerHTML = '';
+        const endRow = document.createElement('div');
+        endRow.className = 'game-end-row';
+        endRow.innerHTML = '<span>Placeholder gameplay node reached.</span>';
+        const replayBtn = document.createElement('button');
+        replayBtn.type = 'button';
+        replayBtn.className = 'game-pill-btn';
+        replayBtn.textContent = 'Play Again';
+        replayBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          renderGameNode(story, null);
+        });
+        endRow.appendChild(replayBtn);
+        gameChoices.appendChild(endRow);
+      }
+    }
+
+    function computeModalInsetClip(rect) {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const top = Math.max(0, rect.top);
+      const right = Math.max(0, vw - rect.right);
+      const bottom = Math.max(0, vh - rect.bottom);
+      const left = Math.max(0, rect.left);
+      return { top, right, bottom, left };
+    }
+
+    function enterGameScreen() {
+      const story = STORIES.find(s => s.id === state.modalStoryId);
+      if (!story || !gameStage || state.gameOpen) return;
+
+      hidePlayCursor();
+      if (state.modalTimeline) {
+        state.modalTimeline.kill();
+        state.modalTimeline = null;
+        clearCardMorphStyles();
+      }
+      if (state.gameTimeline) {
+        state.gameTimeline.kill();
+        state.gameTimeline = null;
+      }
+
+      state.gameOpen = true;
+      if (gameBgImg) {
+        gameBgImg.src = story.image;
+        gameBgImg.style.objectPosition = story.focusPos || '50% 35%';
+      }
+      if (gameTitleText) gameTitleText.textContent = story.title;
+      renderGameNode(story, null);
+
+      const modalRect = detailModal.getBoundingClientRect();
+      const inset0 = computeModalInsetClip(modalRect);
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      gameStage.classList.add('open');
+      gameStage.setAttribute('aria-hidden', 'false');
+
+      if (!hasGSAP || reducedMotion) {
+        gameStage.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+        gameStage.style.opacity = '1';
+        if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
+        if (gameTopbar) { gameTopbar.style.opacity = '1'; gameTopbar.style.transform = 'none'; }
+        if (gameBottomDock) { gameBottomDock.style.opacity = '1'; gameBottomDock.style.transform = 'none'; }
+        detailModal.style.opacity = '0';
+        return;
+      }
+
+      const clipProxy = { p: 0 };
+      const applyClip = p => {
+        const inv = 1 - p;
+        const t = inset0.top * inv;
+        const r = inset0.right * inv;
+        const b = inset0.bottom * inv;
+        const l = inset0.left * inv;
+        const rad = 4 * inv;
+        gameStage.style.clipPath = `inset(${t.toFixed(2)}px ${r.toFixed(2)}px ${b.toFixed(2)}px ${l.toFixed(2)}px round ${rad.toFixed(2)}px)`;
+      };
+
+      gameStage.style.opacity = '1';
+      applyClip(0);
+      if (gameMorphVeil) gameMorphVeil.style.opacity = '0.94';
+      if (gameTopbar) gsap.set(gameTopbar, { opacity: 0, y: -14 });
+      if (gameBottomDock) gsap.set(gameBottomDock, { opacity: 0, y: 24 });
+      if (gameBgImg) gsap.set(gameBgImg, { scale: 1.08 });
+
+      const tl = gsap.timeline({
+        defaults: { overwrite: 'auto' },
+        onComplete: () => {
+          gameStage.style.clipPath = '';
+          if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
+          state.gameTimeline = null;
+        }
       });
+      state.gameTimeline = tl;
+
+      tl.to(
+        clipProxy,
+        {
+          p: 1,
+          duration: 0.56,
+          ease: MODAL_EASES.cardMorph,
+          onUpdate: () => applyClip(clipProxy.p)
+        },
+        0
+      )
+        .to(detailModal, { opacity: 0, scale: 1.03, duration: 0.22, ease: 'power2.out' }, 0)
+        .to(gameMorphVeil, { opacity: 0, duration: 0.34, ease: 'power2.out' }, 0.04)
+        .to(gameBgImg, { scale: 1, duration: 0.68, ease: MODAL_EASES.outStrong }, 0)
+        .to(gameTopbar, { opacity: 1, y: 0, duration: 0.32, ease: MODAL_EASES.outStrong }, 0.24)
+        .to(gameBottomDock, { opacity: 1, y: 0, duration: 0.38, ease: MODAL_EASES.outStrong }, 0.28);
+    }
+
+    function exitGameScreen() {
+      if (!state.gameOpen || !gameStage) return;
+
+      if (state.gameTimeline) {
+        state.gameTimeline.kill();
+        state.gameTimeline = null;
+      }
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finishExit = () => {
+        state.gameOpen = false;
+        gameStage.classList.remove('open');
+        gameStage.setAttribute('aria-hidden', 'true');
+        gameStage.style.clipPath = '';
+        gameStage.style.opacity = '';
+        if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
+        detailModal.style.opacity = '1';
+        detailModal.style.transform = '';
+        state.gameTimeline = null;
+        if (state.pointerX > -1000 && state.modalStoryId) {
+          updatePlayCursorPosition(state.pointerX, state.pointerY);
+        }
+      };
+
+      if (!hasGSAP || reducedMotion) {
+        finishExit();
+        return;
+      }
+
+      // Measure live modal rect (accurate even if the browser window resized while playing!)
+      detailModal.style.transform = '';
+      const modalRect = detailModal.getBoundingClientRect();
+      const insetTarget = computeModalInsetClip(modalRect);
+      const clipProxy = { p: 1 };
+      const applyClip = p => {
+        const inv = 1 - p;
+        const t = insetTarget.top * inv;
+        const r = insetTarget.right * inv;
+        const b = insetTarget.bottom * inv;
+        const l = insetTarget.left * inv;
+        const rad = 4 * inv;
+        gameStage.style.clipPath = `inset(${t.toFixed(2)}px ${r.toFixed(2)}px ${b.toFixed(2)}px ${l.toFixed(2)}px round ${rad.toFixed(2)}px)`;
+      };
+
+      const tl = gsap.timeline({ onComplete: finishExit });
+      state.gameTimeline = tl;
+
+      tl.to([gameTopbar, gameBottomDock], { opacity: 0, duration: 0.14, ease: 'power2.in' }, 0)
+        .to(
+          clipProxy,
+          {
+            p: 0,
+            duration: 0.42,
+            ease: MODAL_EASES.cardClose,
+            onUpdate: () => applyClip(clipProxy.p)
+          },
+          0.04
+        )
+        .to(gameMorphVeil, { opacity: 0.92, duration: 0.28, ease: 'power2.in' }, 0.12)
+        .fromTo(detailModal, { opacity: 0 }, { opacity: 1, duration: 0.20, ease: 'power2.out' }, 0.24)
+        .to(gameStage, { opacity: 0, duration: 0.12, ease: 'power1.out' }, 0.34);
+    }
+
+    function launchReaderScene() {
+      enterGameScreen();
     }
 
     /* ============================================================
@@ -8075,21 +8559,22 @@
 
     // Modal & Custom "Play ▶" <-> "◀ Back" Cursor controls
     detailBackdrop.addEventListener('click', e => {
+      if (state.gameOpen) return;
       if (e.target === detailBackdrop) closeDetailModal();
     });
     detailBackdrop.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'touch' || !state.modalStoryId) return;
+      if (e.pointerType === 'touch' || !state.modalStoryId || state.gameOpen) return;
       updatePlayCursorPosition(e.clientX, e.clientY);
     });
     detailBackdrop.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch' || !state.modalStoryId) return;
+      if (e.pointerType === 'touch' || !state.modalStoryId || state.gameOpen) return;
       updatePlayCursorPosition(e.clientX, e.clientY);
     });
     detailBackdrop.addEventListener('pointerleave', () => {
       hidePlayCursor();
     });
     detailBackdrop.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch' || !state.modalStoryId) return;
+      if (e.pointerType === 'touch' || !state.modalStoryId || state.gameOpen) return;
       if (e.target !== detailBackdrop && detailModal.classList.contains('reader-active')) return;
       playCursorState.pressed = true;
       updatePlayCursorPosition(e.clientX, e.clientY);
@@ -8097,15 +8582,28 @@
     window.addEventListener('pointerup', () => {
       if (!playCursorState.pressed) return;
       playCursorState.pressed = false;
-      if (playCursorState.active && state.modalStoryId) {
+      if (playCursorState.active && state.modalStoryId && !state.gameOpen) {
         updatePlayCursorPosition(playCursorState.x, playCursorState.y);
       }
     });
     detailModal.addEventListener('click', e => {
       e.stopPropagation();
-      if (!state.modalStoryId || detailModal.classList.contains('reader-active')) return;
-      launchReaderScene();
+      if (!state.modalStoryId || state.gameOpen) return;
+      enterGameScreen();
     });
+    if (gameBackBtn) {
+      gameBackBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        exitGameScreen();
+      });
+    }
+    if (gameRestartBtn) {
+      gameRestartBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        const story = STORIES.find(s => s.id === state.modalStoryId);
+        if (story) renderGameNode(story, null);
+      });
+    }
     if (detailScroll) {
       detailScroll.addEventListener('scroll', () => {
         if (playCursorState.active && playCursorState.mode === 'play' && state.modalStoryId && !detailModal.classList.contains('reader-active')) {
@@ -8135,7 +8633,9 @@
       if (document.activeElement === searchInput || document.activeElement.tagName === 'INPUT') return;
 
       if (e.key === 'Escape') {
-        if (state.modalStoryId) {
+        if (state.gameOpen) {
+          exitGameScreen();
+        } else if (state.modalStoryId) {
           closeDetailModal();
         } else if (state.searchOpen) {
           closeSearch(true);
