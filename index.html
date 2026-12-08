@@ -9,8 +9,8 @@
     :root {
       --bg-top: #ffffff;
       --bg-bottom: #ced3e1;
-      --dock-hero-bg: rgba(255, 255, 255, 0.82);
-      --dock-space-bg: rgba(238, 238, 238, 0.82);
+      --dock-hero-bg: rgba(255, 255, 255, 0.92);
+      --dock-space-bg: rgba(255, 255, 255, 0.95);
       --text-primary: #000000;
       --text-muted: rgba(0, 0, 0, 0.4);
       --text-author: rgba(0, 0, 0, 0.34);
@@ -253,33 +253,33 @@
       will-change: opacity;
     }
 
-    /* Minimal frosted V-tip chevron trigger pill (Frames 1 -> 2 -> 3) */
+    /* Minimal frosted MIRROVAN trigger pill (Frames 1 -> 2 -> 3) */
     .hero-drop-pill {
       position: fixed;
       left: 50%;
       top: 0;
       z-index: 44;
-      width: 46px;
-      height: 24px;
+      width: 116px;
+      height: 32px;
       border: none;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
-      color: rgba(0, 0, 0, 0.56);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 34px 0 rgba(15, 16, 64, 0.10);
+      color: #000000;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transform: translate3d(-50%, calc(100vh - 44px), 0);
+      transform: translate3d(-50%, calc(100vh - 48px), 0);
       will-change: transform, opacity;
       contain: layout style;
       transition: background 180ms ease, color 180ms ease;
     }
 
     .hero-drop-pill:hover {
-      background: rgba(255, 255, 255, 0.98);
+      background: #ffffff;
       color: #000000;
     }
 
@@ -292,10 +292,14 @@
       outline-offset: 2px;
     }
 
-    .hero-drop-pill svg {
-      width: 14px;
-      height: 14px;
-      display: block;
+    .hero-drop-label {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      color: currentColor;
+      white-space: nowrap;
       will-change: opacity, transform;
     }
 
@@ -351,15 +355,15 @@
       padding: 4px;
       border-radius: 4px;
       background: var(--dock-hero-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 34px 0 rgba(15, 16, 64, 0.08);
       transition: background 500ms var(--ease-out-expo), box-shadow 300ms ease;
     }
 
     .app.mode-space .nav-pill {
       background: var(--dock-space-bg);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      box-shadow: 0 6px 34px 0 rgba(15, 16, 64, 0.08);
     }
 
     .tab-indicator {
@@ -368,9 +372,9 @@
       left: 4px;
       width: 79px;
       height: 37px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      border-radius: 2px;
+      background: #f9f9f9;
+      box-shadow: none;
       opacity: 0;
       transform: translate3d(0, 0, 0);
       transition: transform 340ms var(--ease-out-expo), opacity 320ms ease;
@@ -1020,10 +1024,10 @@
       height: 45px;
       padding: 4px;
       border-radius: 4px;
-      background: rgba(238, 238, 238, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 34px 0 rgba(15, 16, 64, 0.08);
       display: inline-flex;
       align-items: center;
       opacity: 0;
@@ -1046,9 +1050,9 @@
       left: 4px;
       width: 68px;
       height: 37px;
-      border-radius: 3px;
-      background: #ffffff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      border-radius: 2px;
+      background: #f9f9f9;
+      box-shadow: none;
       pointer-events: none;
       transform: translate3d(0, 0, 0);
       transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1288,10 +1292,10 @@
       padding: 0 14px;
       border: none;
       border-radius: 4px;
-      background: rgba(238, 238, 238, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 6px 34px 0 rgba(15, 16, 64, 0.08);
       font-family: inherit;
       font-size: 13px;
       font-weight: 500;
@@ -2770,11 +2774,9 @@
     <div id="fallVeil" class="fall-veil" aria-hidden="true"></div>
     <canvas id="fallCanvas" class="fall-canvas" aria-hidden="true"></canvas>
 
-    <!-- V-TIP CHEVRON PILL (Frames 1 -> 2 -> 3) -->
-    <button id="heroDropPill" class="hero-drop-pill" type="button" aria-label="Fall into 3D space" title="Scroll or click to drop in">
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M4.2 6.4L8 10.2L11.8 6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+    <!-- MIRROVAN ENTRY PILL (Frames 1 -> 2 -> 3) -->
+    <button id="heroDropPill" class="hero-drop-pill" type="button" aria-label="Enter MIRROVAN" title="Scroll or click to enter MIRROVAN">
+      <span class="hero-drop-label">MIRROVAN</span>
     </button>
 
     <div class="hero-enter-cue" aria-hidden="true">
@@ -2785,7 +2787,7 @@
     <!-- PERSISTENT FLOATING NAVIGATION DOCK (Hero Bottom -> 3D Space Top) -->
     <nav class="nav-dock" aria-label="Story Discovery Navigation">
       <div id="backPill" class="nav-pill back-pill">
-        <button id="backToHeroBtn" class="back-trigger" type="button" aria-label="Back to cover">Back</button>
+        <button id="backToHeroBtn" class="back-trigger" type="button" aria-label="Return to Home">Home</button>
       </div>
 
       <div id="tabsPill" class="nav-pill" role="tablist" aria-label="Categories">
@@ -4410,7 +4412,7 @@
     const fallCanvas = document.getElementById('fallCanvas');
     const fallCtx = fallCanvas ? fallCanvas.getContext('2d') : null;
     const heroDropPill = document.getElementById('heroDropPill');
-    const heroDropChevron = heroDropPill ? heroDropPill.querySelector('svg') : null;
+    const heroDropChevron = heroDropPill ? heroDropPill.querySelector('.hero-drop-label, svg') : null;
     const heroEnterCue = document.querySelector('.hero-enter-cue');
     const navDock = document.querySelector('.nav-dock');
     const tabsPill = document.getElementById('tabsPill');
@@ -5793,8 +5795,8 @@
         : 1 - Math.pow(-2 * expandRaw + 2, 2) / 2;
 
       if (heroDropPill) {
-        const pillW = 46 + (tabsTargetW - 46) * expandEase;
-        const pillH = 24 + (45 - 24) * expandEase;
+        const pillW = 116 + (tabsTargetW - 116) * expandEase;
+        const pillH = 32 + (45 - 32) * expandEase;
         const pillDx = tabsTargetOffsetX * expandEase;
         // Seamless optical handoff to #tabsPill once capsule reaches full Tab dimensions (m: 0.44..0.72)
         const pillAlpha = 1 - smoothstep(0.44, 0.72, m);
