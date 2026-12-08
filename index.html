@@ -2260,24 +2260,30 @@
     }
 
     /* ============================================================
-       FULLSCREEN GAME SCREEN (Expands seamlessly from Story Modal)
+       FULLSCREEN VISUAL NOVEL GAME SCREEN (Figma Section 708:168)
+       Expands seamlessly from Story Modal -> 100vw x 100vh
        ============================================================ */
     .game-stage {
       position: fixed;
       inset: 0;
       z-index: 145;
       display: none;
-      flex-direction: column;
-      justify-content: space-between;
       overflow: hidden;
-      background: #0d0f14;
-      color: #f4f6fb;
-      cursor: auto;
+      background: #eeeeee;
+      color: #ffffff;
+      font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      cursor: pointer;
+      user-select: none;
       will-change: clip-path, opacity;
     }
 
     .game-stage.open {
-      display: flex;
+      display: block;
+    }
+
+    .game-stage.choices-open,
+    .game-stage.menu-open {
+      cursor: default;
     }
 
     .game-bg-wrap {
@@ -2292,216 +2298,403 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 35%;
-      filter: brightness(0.68) saturate(1.04);
+      object-position: center center;
+      display: block;
       transform-origin: center center;
       will-change: transform;
     }
 
-    .game-bg-scrim {
+    /* Character Portrait Layer (Figma 696:54 single & 698:63 dual with exact 606x908 @ 1280x832 proportions) */
+    .game-characters {
+      --char-h: min(109.1346vh, 70.9375vw);
+      --char-w: calc(var(--char-h) * 606 / 908);
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(ellipse 90% 70% at 50% 35%, rgba(13, 15, 20, 0.12) 0%, rgba(13, 15, 20, 0.62) 100%),
-        linear-gradient(180deg, rgba(13, 15, 20, 0.52) 0%, rgba(13, 15, 20, 0.10) 38%, rgba(13, 15, 20, 0.86) 100%);
+      z-index: 2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .game-char-slot {
+      position: absolute;
+      top: 9.7356%;
+      width: var(--char-w);
+      height: var(--char-h);
+      will-change: transform, opacity, left;
+      transition:
+        left 480ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-char-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Exact Figma 699:75 alpha-masked 60% dark overlay for inactive speaker */
+    .game-char-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      -webkit-mask-image: url('./assets/game-char-mask.png');
+      mask-image: url('./assets/game-char-mask.png');
+      -webkit-mask-size: 100% 100%;
+      mask-size: 100% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      mask-mode: alpha;
+      opacity: 0;
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-char-slot.is-dimmed .game-char-dim {
+      opacity: 1;
+    }
+
+    /* Single-character layout (MacBook Air - 1 & 6): centered at left = 337px on 1280px */
+    .game-stage[data-char-layout="single"] .game-char-left {
+      left: calc(50% - var(--char-w) * 1.15);
+      transform: translate3d(0, 12px, 0);
+      opacity: 0;
+    }
+
+    .game-stage[data-char-layout="single"] .game-char-right {
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+    }
+
+    /* Dual-character layout (MacBook Air - 2 & 3): left = 34px, right = 640px on 1280px */
+    .game-stage[data-char-layout="dual"] .game-char-left {
+      left: calc(50% - var(--char-w));
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    .game-stage[data-char-layout="dual"] .game-char-right {
+      left: 50%;
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+
+    /* Bottom Dialogue Layer (Figma 699:93, 699:76, 699:70, 697:56, 699:101) */
+    .game-dialogue-layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 248px;
+      z-index: 4;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.4) 69.231%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .game-speaker {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(724px, calc(100vw - 48px));
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 36px;
+      text-align: center;
+      color: #ffe761;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      word-break: break-word;
+    }
+
+    .game-divider {
+      position: absolute;
+      top: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 48px);
+      height: 1px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .game-passage {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(682px, calc(100vw - 48px));
+      margin: 0;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 36px;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      word-break: break-word;
+    }
+
+    .game-next-indicator {
+      position: absolute;
+      top: 200px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: block;
+      pointer-events: none;
+      animation: gameNextFloat 1.5s ease-in-out infinite;
+      transition: opacity 200ms ease;
+    }
+
+    .game-stage.choices-open .game-next-indicator {
+      opacity: 0;
+    }
+
+    @keyframes gameNextFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 4px); }
+    }
+
+    /* Centered Choice + Free Action Overlay (Figma MacBook Air - 3: 699:90, 699:91, 703:147) */
+    .game-choices-overlay {
+      position: absolute;
+      top: 37.1394%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(581px, calc(100vw - 48px));
+      z-index: 6;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      pointer-events: auto;
+    }
+
+    .game-stage.choices-open .game-choices-overlay {
+      display: flex;
+    }
+
+    .game-choice-btn,
+    .game-free-action-form {
+      width: 100%;
+      min-height: 58px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-choice-btn {
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 36px;
+      text-align: center;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .game-choice-btn:hover {
+      background: rgba(0, 0, 0, 0.92);
+      border-color: rgba(255, 255, 255, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .game-choice-btn:active {
+      transform: scale(0.99);
+    }
+
+    .game-free-action-form {
+      padding: 10px 18px;
+    }
+
+    .game-free-action-form:focus-within {
+      background: rgba(0, 0, 0, 0.92);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .game-free-action-input {
+      width: 100%;
+      height: 36px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 36px;
+      text-align: center;
+      color: #ffffff;
+      caret-color: #ffe761;
+    }
+
+    .game-free-action-input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Top-Right Menu Overlay & Morphing Frosted Card (Figma 708:163 <-> 703:142 & 703:143) */
+    .game-menu-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-stage.menu-open .game-menu-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .game-menu-shell {
+      position: absolute;
+      top: 28px;
+      right: 28px;
+      z-index: 9;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      overflow: hidden;
+      will-change: width, height, background-color, opacity;
+      transition:
+        width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 280ms ease;
+    }
+
+    .game-stage.menu-open .game-menu-shell {
+      width: 300px;
+      height: 423px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .game-menu-trigger {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .game-stage.menu-open .game-menu-trigger {
+      pointer-events: none;
+    }
+
+    .game-menu-list {
+      position: absolute;
+      inset: 0;
+      width: 300px;
+      height: 423px;
+      padding: 31px 30px 25px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition:
+        opacity 200ms ease,
+        transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-stage.menu-open .game-menu-list {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition:
+        opacity 220ms ease 110ms,
+        transform 320ms cubic-bezier(0.22, 1, 0.36, 1) 80ms;
+    }
+
+    .game-menu-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 32px;
+      width: 100%;
+    }
+
+    .game-menu-item {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 36px;
+      color: #000000;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .game-menu-item:hover {
+      opacity: 0.62;
+      transform: translateX(3px);
+    }
+
+    .game-menu-item.is-quit {
+      color: #f65555;
+    }
+
+    .game-toast {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 12;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
     }
 
     /* White continuity veil inherited from #detailModal on Frame 0, dissolving smoothly into the game world */
     .game-morph-veil {
       position: absolute;
       inset: 0;
-      z-index: 10;
+      z-index: 15;
       background: #ffffff;
       opacity: 0;
       pointer-events: none;
       will-change: opacity;
     }
 
-    .game-topbar {
-      position: relative;
-      z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 24px 28px;
-      gap: 16px;
-      will-change: transform, opacity;
-    }
-
-    .game-topbar-left,
-    .game-topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .game-pill-btn {
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 18, 26, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: rgba(255, 255, 255, 0.90);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
-    }
-
-    .game-pill-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-
-    .game-pill-btn:active {
-      transform: scale(0.96);
-    }
-
-    .game-pill-btn svg {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-    .game-meta-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      padding: 0 4px;
-    }
-
-    .game-title-text {
-      font-size: 14px;
-      font-weight: 500;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 42vw;
-    }
-
-    .game-node-badge {
-      flex-shrink: 0;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: rgba(255, 255, 255, 0.72);
-      text-transform: uppercase;
-    }
-
-    .game-bottom-dock {
-      position: relative;
-      z-index: 3;
-      width: 100%;
-      padding: 0 28px 34px;
-      display: flex;
-      justify-content: center;
-      will-change: transform, opacity;
-    }
-
-    .game-dialogue-card {
-      width: min(740px, 100%);
-      padding: 24px 26px 22px;
-      border-radius: 12px;
-      background: rgba(14, 16, 22, 0.74);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .game-dialogue-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .game-speaker {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.56);
-    }
-
-    .game-proto-tag {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.36);
-      letter-spacing: 0.04em;
-    }
-
-    .game-passage {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.72;
-      color: rgba(255, 255, 255, 0.92);
-      min-height: 54px;
-    }
-
-    .game-choices {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-top: 2px;
-    }
-
-    .game-choice-btn {
-      width: 100%;
-      text-align: left;
-      padding: 12px 15px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
-      color: rgba(255, 255, 255, 0.92);
-      font-family: inherit;
-      font-size: 14px;
-      line-height: 1.4;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
-    }
-
-    .game-choice-btn:hover {
-      background: rgba(255, 255, 255, 0.13);
-      border-color: rgba(255, 255, 255, 0.34);
-      transform: translateX(4px);
-    }
-
-    .game-choice-index {
-      flex-shrink: 0;
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      color: rgba(255, 255, 255, 0.42);
-      margin-right: 8px;
-    }
-
-    .game-end-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 4px;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.50);
+    @media (max-width: 768px) {
+      .game-speaker { font-size: 19px; line-height: 30px; }
+      .game-passage { font-size: 16px; line-height: 28px; }
+      .game-choice-btn,
+      .game-free-action-input { font-size: 18px; line-height: 30px; }
     }
 
     @media (max-width: 900px) {
@@ -2794,42 +2987,55 @@
       </div>
     </div>
 
-    <!-- FULLSCREEN GAME STAGE (Placeholder Interactive Scene expanded from Story Modal) -->
-    <section id="gameStage" class="game-stage" aria-label="Interactive Story Game" aria-hidden="true">
+    <!-- FULLSCREEN VISUAL NOVEL GAME STAGE (Figma Section 708:168) -->
+    <section id="gameStage" class="game-stage" data-char-layout="single" aria-label="Interactive Visual Novel" aria-hidden="true">
       <div class="game-bg-wrap" aria-hidden="true">
-        <img id="gameBgImg" class="game-bg-img" src="./assets/cover-tram.png" alt="" />
-        <div class="game-bg-scrim"></div>
+        <img id="gameBgImg" class="game-bg-img" src="./assets/game-bg.png" alt="" />
       </div>
 
-      <header id="gameTopbar" class="game-topbar">
-        <div class="game-topbar-left">
-          <button id="gameBackBtn" class="game-pill-btn" type="button" title="Back to Story (Esc)">
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M9.8 3.2L5 8l4.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>Back</span>
-          </button>
-          <div class="game-meta-pill">
-            <span id="gameTitleText" class="game-title-text"></span>
-            <span id="gameNodeBadge" class="game-node-badge">NODE 01</span>
-          </div>
+      <!-- Character Portraits (Single centered OR Dual left-dimmed + right-active) -->
+      <div id="gameCharacters" class="game-characters" aria-hidden="true">
+        <div id="gameCharLeft" class="game-char-slot game-char-left is-dimmed">
+          <img class="game-char-img" src="./assets/game-char.png" alt="" />
+          <div class="game-char-dim"></div>
         </div>
-        <div class="game-topbar-right">
-          <button id="gameRestartBtn" class="game-pill-btn" type="button">Restart</button>
-        </div>
-      </header>
-
-      <div id="gameBottomDock" class="game-bottom-dock">
-        <div class="game-dialogue-card">
-          <div class="game-dialogue-head">
-            <span id="gameSpeaker" class="game-speaker">PROLOGUE · SCENE 01</span>
-            <span class="game-proto-tag">INTERACTIVE PROTOTYPE</span>
-          </div>
-          <p id="gamePassage" class="game-passage"></p>
-          <div id="gameChoices" class="game-choices"></div>
+        <div id="gameCharRight" class="game-char-slot game-char-right">
+          <img class="game-char-img" src="./assets/game-char.png" alt="" />
+          <div class="game-char-dim"></div>
         </div>
       </div>
 
+      <!-- Centered Choices + Free Action Input (MacBook Air - 3) -->
+      <div id="gameChoicesOverlay" class="game-choices-overlay" role="group" aria-label="Story Choices">
+        <div id="gameChoices" style="display:flex; flex-direction:column; gap:20px; width:100%;"></div>
+        <form id="gameFreeActionForm" class="game-free-action-form" autocomplete="off">
+          <input id="gameFreeActionInput" class="game-free-action-input" type="text" placeholder="点击输入自由行动" aria-label="输入自由行动" />
+        </form>
+      </div>
+
+      <!-- Bottom Dialogue Scrim + Speaker Name + Divider + Passage + Next Indicator -->
+      <div id="gameDialogueLayer" class="game-dialogue-layer">
+        <p id="gameSpeaker" class="game-speaker">角色名字</p>
+        <img id="gameDivider" class="game-divider" src="./assets/game-divider.svg" width="682" height="1" alt="" />
+        <p id="gamePassage" class="game-passage"></p>
+        <img id="gameNextIndicator" class="game-next-indicator" src="./assets/game-next-indicator.svg" width="14" height="17" alt="" />
+      </div>
+
+      <!-- Top-Right Frosted Square Button (708:163) <-> Expanded Menu Drawer (703:142) -->
+      <div id="gameMenuBackdrop" class="game-menu-backdrop" aria-hidden="true"></div>
+      <div id="gameMenuShell" class="game-menu-shell" role="menu" aria-label="Game Menu">
+        <button id="gameMenuTrigger" class="game-menu-trigger" type="button" aria-label="Open Game Menu" aria-expanded="false"></button>
+        <div class="game-menu-list">
+          <div class="game-menu-group">
+            <button class="game-menu-item" type="button" data-game-action="settings">Settings</button>
+            <button class="game-menu-item" type="button" data-game-action="persona">Persona</button>
+            <button class="game-menu-item" type="button" data-game-action="share">Share</button>
+          </div>
+          <button id="gameQuitBtn" class="game-menu-item is-quit" type="button" data-game-action="quit">Quit</button>
+        </div>
+      </div>
+
+      <div id="gameToast" class="game-toast" role="status" aria-live="polite"></div>
       <div id="gameMorphVeil" class="game-morph-veil" aria-hidden="true"></div>
     </section>
       </div>
@@ -4273,18 +4479,25 @@
     const playCursorCover = document.getElementById('playCursorCover');
     const playCursorFg = document.getElementById('playCursorFg');
 
-    // Fullscreen Game Stage DOM
+    // Fullscreen Visual Novel Game Stage DOM (Figma 708:168)
     const gameStage = document.getElementById('gameStage');
     const gameBgImg = document.getElementById('gameBgImg');
-    const gameTopbar = document.getElementById('gameTopbar');
-    const gameBackBtn = document.getElementById('gameBackBtn');
-    const gameRestartBtn = document.getElementById('gameRestartBtn');
-    const gameTitleText = document.getElementById('gameTitleText');
-    const gameNodeBadge = document.getElementById('gameNodeBadge');
-    const gameBottomDock = document.getElementById('gameBottomDock');
+    const gameCharacters = document.getElementById('gameCharacters');
+    const gameCharLeft = document.getElementById('gameCharLeft');
+    const gameCharRight = document.getElementById('gameCharRight');
+    const gameChoicesOverlay = document.getElementById('gameChoicesOverlay');
+    const gameChoices = document.getElementById('gameChoices');
+    const gameFreeActionForm = document.getElementById('gameFreeActionForm');
+    const gameFreeActionInput = document.getElementById('gameFreeActionInput');
+    const gameDialogueLayer = document.getElementById('gameDialogueLayer');
     const gameSpeaker = document.getElementById('gameSpeaker');
     const gamePassage = document.getElementById('gamePassage');
-    const gameChoices = document.getElementById('gameChoices');
+    const gameNextIndicator = document.getElementById('gameNextIndicator');
+    const gameMenuBackdrop = document.getElementById('gameMenuBackdrop');
+    const gameMenuShell = document.getElementById('gameMenuShell');
+    const gameMenuTrigger = document.getElementById('gameMenuTrigger');
+    const gameMenuItems = gameMenuShell ? Array.from(gameMenuShell.querySelectorAll('.game-menu-item')) : [];
+    const gameToast = document.getElementById('gameToast');
     const gameMorphVeil = document.getElementById('gameMorphVeil');
 
     /* ============================================================
@@ -7654,7 +7867,7 @@
         }
         state.gameOpen = false;
         if (gameStage) {
-          gameStage.classList.remove('open');
+          gameStage.classList.remove('open', 'menu-open', 'choices-open');
           gameStage.setAttribute('aria-hidden', 'true');
           gameStage.style.clipPath = '';
           gameStage.style.opacity = '';
@@ -7708,44 +7921,145 @@
       }
     }
 
-    function renderGameNode(story, choiceIdx = null) {
-      if (!story || !gamePassage || !gameChoices) return;
-      if (choiceIdx === null) {
-        if (gameNodeBadge) gameNodeBadge.textContent = 'NODE 01';
-        if (gameSpeaker) gameSpeaker.textContent = 'PROLOGUE · SCENE 01';
-        gamePassage.textContent = story.scene.opening;
+    /* ============================================================
+       FULLSCREEN VISUAL NOVEL GAME ENGINE (Figma Section 708:168)
+       Covers all 5 Figma states:
+       - Beat 0 (696:54 / 708:150): Single centered portrait + dialogue + top-right 36x36 menu button
+       - Beat 1 (698:63): Dual portraits (left dimmed via alpha mask, right active) + dialogue
+       - Beat 2 (699:78): Dual portraits + 2 choice bars + live "点击输入自由行动" input
+       - Beat 3: Branch/free-action response beat (swaps speaker highlight, click to loop)
+       - Overlay (703:130): 36x36 button morphs into 300x423 frosted menu (Settings/Persona/Share/Quit)
+       ============================================================ */
+    const gameState = {
+      beatIndex: 0,
+      menuOpen: false,
+      customChoiceText: null,
+      toastTimer: null
+    };
+
+    const VN_SCRIPT_BEATS = [
+      {
+        layout: 'single',
+        activeSide: 'right',
+        speaker: '角色名字',
+        text: '你迅速退向会谈桌后，借厚重的桌面遮住自己的身体。桌沿从眼前划过，高窗的冷光被挡去大半，桌下的石地比方才显得更暗。你没有伸手拦住那个穿书记官服饰的人，',
+        showChoices: false
+      },
+      {
+        layout: 'dual',
+        activeSide: 'right',
+        speaker: '角色名字',
+        text: '你迅速退向会谈桌后，借厚重的桌面遮住自己的身体。桌沿从眼前划过，高窗的冷光被挡去大半，桌下的石地比方才显得更暗。你没有伸手拦住那个穿书记官服饰的人，',
+        showChoices: false
+      },
+      {
+        layout: 'dual',
+        activeSide: 'right',
+        speaker: '角色名字',
+        text: '你迅速退向会谈桌后，借厚重的桌面遮住自己的身体。桌沿从眼前划过，高窗的冷光被挡去大半，桌下的石地比方才显得更暗。你没有伸手拦住那个穿书记官服饰的人，',
+        showChoices: true,
+        choices: [
+          {
+            label: '选项一ABCDEFGHIJKLMN',
+            replySpeaker: '角色名字',
+            replyText: '你选择从桌后现身。指间的烟火在潮湿的夜雾里微微一亮，他偏过头，眼底没有丝毫意外：“我以为你会躲得更久一些。”'
+          },
+          {
+            label: '选项二ABCDEFGHIJKLMN',
+            replySpeaker: '角色名字',
+            replyText: '你按住呼吸，任由脚步声在雨夜的石地上渐行渐远。片刻之后，暗处另一道目光落在你的肩头：“现在，只剩我们两个人了。”'
+          }
+        ]
+      }
+    ];
+
+    function showGameToast(msg) {
+      if (!gameToast) return;
+      gameToast.textContent = msg;
+      gameToast.classList.add('visible');
+      clearTimeout(gameState.toastTimer);
+      gameState.toastTimer = setTimeout(() => {
+        gameToast.classList.remove('visible');
+      }, 1800);
+    }
+
+    function setGameMenuOpen(nextOpen) {
+      gameState.menuOpen = Boolean(nextOpen);
+      if (gameStage) gameStage.classList.toggle('menu-open', gameState.menuOpen);
+      if (gameMenuTrigger) gameMenuTrigger.setAttribute('aria-expanded', String(gameState.menuOpen));
+      if (gameMenuBackdrop) gameMenuBackdrop.setAttribute('aria-hidden', String(!gameState.menuOpen));
+    }
+
+    function renderGameBeat(beatIdx, responsePayload = null) {
+      if (!gameStage || !gamePassage || !gameSpeaker) return;
+      const isResponse = Boolean(responsePayload);
+
+      if (isResponse) {
+        gameState.beatIndex = 3;
+        gameStage.dataset.charLayout = 'dual';
+        gameStage.classList.remove('choices-open');
+        if (gameCharLeft) gameCharLeft.classList.remove('is-dimmed');
+        if (gameCharRight) gameCharRight.classList.add('is-dimmed');
+        gameSpeaker.textContent = responsePayload.speaker || '角色名字';
+        gamePassage.textContent = responsePayload.text;
+        if (gameFreeActionInput) gameFreeActionInput.value = '';
+        if (hasGSAP) {
+          gsap.fromTo(gamePassage, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.28, ease: MODAL_EASES.outStrong });
+        }
+        return;
+      }
+
+      const safeIdx = Math.max(0, Math.min(VN_SCRIPT_BEATS.length - 1, beatIdx));
+      const beat = VN_SCRIPT_BEATS[safeIdx];
+      gameState.beatIndex = safeIdx;
+      gameStage.dataset.charLayout = beat.layout;
+      gameStage.classList.toggle('choices-open', Boolean(beat.showChoices));
+
+      if (beat.layout === 'dual') {
+        if (gameCharLeft) gameCharLeft.classList.toggle('is-dimmed', beat.activeSide !== 'left');
+        if (gameCharRight) gameCharRight.classList.toggle('is-dimmed', beat.activeSide !== 'right');
+      } else {
+        if (gameCharLeft) gameCharLeft.classList.add('is-dimmed');
+        if (gameCharRight) gameCharRight.classList.remove('is-dimmed');
+      }
+
+      gameSpeaker.textContent = beat.speaker;
+      gamePassage.textContent = beat.text;
+
+      if (beat.showChoices && gameChoices) {
         gameChoices.innerHTML = '';
-        story.scene.choices.forEach((choice, idx) => {
+        beat.choices.forEach(choice => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'game-choice-btn';
-          btn.innerHTML = `<span><span class="game-choice-index">0${idx + 1}</span>${choice.label}</span><span style="opacity:0.45;">→</span>`;
+          btn.textContent = choice.label;
           btn.addEventListener('click', e => {
             e.stopPropagation();
-            renderGameNode(story, idx);
+            renderGameBeat(3, { speaker: choice.replySpeaker, text: choice.replyText });
           });
           gameChoices.appendChild(btn);
         });
+        if (gameFreeActionInput) gameFreeActionInput.value = '';
+        if (hasGSAP && gameChoicesOverlay) {
+          const rows = Array.from(gameChoicesOverlay.querySelectorAll('.game-choice-btn, .game-free-action-form'));
+          gsap.fromTo(
+            rows,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.28, stagger: 0.055, ease: MODAL_EASES.outStrong }
+          );
+        }
+      } else if (hasGSAP) {
+        gsap.fromTo(gamePassage, { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: 0.24, ease: MODAL_EASES.outStrong });
+      }
+    }
+
+    function advanceGameBeat() {
+      if (!state.gameOpen || gameState.menuOpen) return;
+      if (gameStage && gameStage.classList.contains('choices-open')) return;
+      if (gameState.beatIndex >= 3) {
+        renderGameBeat(0);
       } else {
-        const choice = story.scene.choices[choiceIdx];
-        if (!choice) return;
-        if (gameNodeBadge) gameNodeBadge.textContent = `NODE 0${choiceIdx + 2}`;
-        if (gameSpeaker) gameSpeaker.textContent = `BRANCH 0${choiceIdx + 1} · PROTOTYPE SCENE`;
-        gamePassage.textContent = choice.outcome;
-        gameChoices.innerHTML = '';
-        const endRow = document.createElement('div');
-        endRow.className = 'game-end-row';
-        endRow.innerHTML = '<span>Placeholder gameplay node reached.</span>';
-        const replayBtn = document.createElement('button');
-        replayBtn.type = 'button';
-        replayBtn.className = 'game-pill-btn';
-        replayBtn.textContent = 'Play Again';
-        replayBtn.addEventListener('click', e => {
-          e.stopPropagation();
-          renderGameNode(story, null);
-        });
-        endRow.appendChild(replayBtn);
-        gameChoices.appendChild(endRow);
+        renderGameBeat(gameState.beatIndex + 1);
       }
     }
 
@@ -7775,12 +8089,15 @@
       }
 
       state.gameOpen = true;
+      setGameMenuOpen(false);
+      if (gameDialogueLayer) gameDialogueLayer.style.opacity = '';
+      if (gameMenuShell) gameMenuShell.style.opacity = '';
+      if (gameChoicesOverlay) gameChoicesOverlay.style.opacity = '';
+      if (gameCharacters) gameCharacters.style.opacity = '';
       if (gameBgImg) {
-        gameBgImg.src = story.image;
-        gameBgImg.style.objectPosition = story.focusPos || '50% 35%';
+        gameBgImg.src = './assets/game-bg.png';
       }
-      if (gameTitleText) gameTitleText.textContent = story.title;
-      renderGameNode(story, null);
+      renderGameBeat(0);
 
       const modalRect = detailModal.getBoundingClientRect();
       const inset0 = computeModalInsetClip(modalRect);
@@ -7793,8 +8110,8 @@
         gameStage.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
         gameStage.style.opacity = '1';
         if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
-        if (gameTopbar) { gameTopbar.style.opacity = '1'; gameTopbar.style.transform = 'none'; }
-        if (gameBottomDock) { gameBottomDock.style.opacity = '1'; gameBottomDock.style.transform = 'none'; }
+        if (gameDialogueLayer) { gameDialogueLayer.style.opacity = '1'; gameDialogueLayer.style.transform = 'none'; }
+        if (gameMenuShell) { gameMenuShell.style.opacity = '1'; }
         detailModal.style.opacity = '0';
         return;
       }
@@ -7813,15 +8130,17 @@
       gameStage.style.opacity = '1';
       applyClip(0);
       if (gameMorphVeil) gameMorphVeil.style.opacity = '0.94';
-      if (gameTopbar) gsap.set(gameTopbar, { opacity: 0, y: -14 });
-      if (gameBottomDock) gsap.set(gameBottomDock, { opacity: 0, y: 24 });
-      if (gameBgImg) gsap.set(gameBgImg, { scale: 1.08 });
+      if (gameDialogueLayer) gsap.set(gameDialogueLayer, { opacity: 0, y: 18 });
+      if (gameMenuShell) gsap.set(gameMenuShell, { opacity: 0, scale: 0.85 });
+      if (gameBgImg) gsap.set(gameBgImg, { scale: 1.07 });
+      if (gameCharacters) gsap.set(gameCharacters, { opacity: 0, y: 14 });
 
       const tl = gsap.timeline({
         defaults: { overwrite: 'auto' },
         onComplete: () => {
           gameStage.style.clipPath = '';
           if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
+          if (gameMenuShell) gsap.set(gameMenuShell, { clearProps: 'transform' });
           state.gameTimeline = null;
         }
       });
@@ -7840,13 +8159,15 @@
         .to(detailModal, { opacity: 0, scale: 1.03, duration: 0.22, ease: 'power2.out' }, 0)
         .to(gameMorphVeil, { opacity: 0, duration: 0.34, ease: 'power2.out' }, 0.04)
         .to(gameBgImg, { scale: 1, duration: 0.68, ease: MODAL_EASES.outStrong }, 0)
-        .to(gameTopbar, { opacity: 1, y: 0, duration: 0.32, ease: MODAL_EASES.outStrong }, 0.24)
-        .to(gameBottomDock, { opacity: 1, y: 0, duration: 0.38, ease: MODAL_EASES.outStrong }, 0.28);
+        .to(gameCharacters, { opacity: 1, y: 0, duration: 0.44, ease: MODAL_EASES.outStrong }, 0.14)
+        .to(gameDialogueLayer, { opacity: 1, y: 0, duration: 0.36, ease: MODAL_EASES.outStrong }, 0.22)
+        .to(gameMenuShell, { opacity: 1, scale: 1, duration: 0.28, ease: MODAL_EASES.outStrong }, 0.26);
     }
 
     function exitGameScreen() {
       if (!state.gameOpen || !gameStage) return;
 
+      setGameMenuOpen(false);
       if (state.gameTimeline) {
         state.gameTimeline.kill();
         state.gameTimeline = null;
@@ -7855,11 +8176,15 @@
       const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const finishExit = () => {
         state.gameOpen = false;
-        gameStage.classList.remove('open');
+        gameStage.classList.remove('open', 'menu-open', 'choices-open');
         gameStage.setAttribute('aria-hidden', 'true');
         gameStage.style.clipPath = '';
         gameStage.style.opacity = '';
         if (gameMorphVeil) gameMorphVeil.style.opacity = '0';
+        if (gameDialogueLayer) { gameDialogueLayer.style.opacity = ''; gameDialogueLayer.style.transform = ''; }
+        if (gameMenuShell) { gameMenuShell.style.opacity = ''; gameMenuShell.style.transform = ''; }
+        if (gameChoicesOverlay) { gameChoicesOverlay.style.opacity = ''; }
+        if (gameCharacters) { gameCharacters.style.opacity = ''; gameCharacters.style.transform = ''; }
         detailModal.style.opacity = '1';
         detailModal.style.transform = '';
         state.gameTimeline = null;
@@ -7873,7 +8198,6 @@
         return;
       }
 
-      // Measure live modal rect (accurate even if the browser window resized while playing!)
       detailModal.style.transform = '';
       const modalRect = detailModal.getBoundingClientRect();
       const insetTarget = computeModalInsetClip(modalRect);
@@ -7891,7 +8215,7 @@
       const tl = gsap.timeline({ onComplete: finishExit });
       state.gameTimeline = tl;
 
-      tl.to([gameTopbar, gameBottomDock], { opacity: 0, duration: 0.14, ease: 'power2.in' }, 0)
+      tl.to([gameDialogueLayer, gameMenuShell, gameChoicesOverlay].filter(Boolean), { opacity: 0, duration: 0.14, ease: 'power2.in' }, 0)
         .to(
           clipProxy,
           {
@@ -8591,17 +8915,64 @@
       if (!state.modalStoryId || state.gameOpen) return;
       enterGameScreen();
     });
-    if (gameBackBtn) {
-      gameBackBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        exitGameScreen();
+    if (gameStage) {
+      gameStage.addEventListener('click', e => {
+        if (!state.gameOpen || gameState.menuOpen) return;
+        if (e.target.closest('#gameMenuShell') || e.target.closest('#gameChoicesOverlay')) return;
+        advanceGameBeat();
       });
     }
-    if (gameRestartBtn) {
-      gameRestartBtn.addEventListener('click', e => {
+    if (gameMenuTrigger) {
+      gameMenuTrigger.addEventListener('click', e => {
         e.stopPropagation();
-        const story = STORIES.find(s => s.id === state.modalStoryId);
-        if (story) renderGameNode(story, null);
+        setGameMenuOpen(true);
+      });
+    }
+    if (gameMenuBackdrop) {
+      gameMenuBackdrop.addEventListener('click', e => {
+        e.stopPropagation();
+        setGameMenuOpen(false);
+      });
+    }
+    gameMenuItems.forEach(item => {
+      item.addEventListener('click', async e => {
+        e.stopPropagation();
+        const action = item.dataset.gameAction;
+        if (action === 'quit') {
+          exitGameScreen();
+        } else if (action === 'share') {
+          setGameMenuOpen(false);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(window.location.href);
+              showGameToast('已复制当前故事链接');
+            } else {
+              showGameToast('Share · Link Ready');
+            }
+          } catch {
+            showGameToast('Share · Link Ready');
+          }
+        } else if (action === 'settings') {
+          setGameMenuOpen(false);
+          showGameToast('Settings');
+        } else if (action === 'persona') {
+          setGameMenuOpen(false);
+          showGameToast('Persona');
+        }
+      });
+    });
+    if (gameFreeActionForm && gameFreeActionInput) {
+      gameFreeActionForm.addEventListener('click', e => e.stopPropagation());
+      gameFreeActionForm.addEventListener('submit', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const custom = gameFreeActionInput.value.trim();
+        if (!custom) return;
+        gameFreeActionInput.blur();
+        renderGameBeat(3, {
+          speaker: '角色名字',
+          text: `「${custom}」——你刚做出这个举动，雨幕外的长街便陷入片刻寂静。他微微垂眼，指间未熄的烟灰坠落在地：“很有意思的决定。”`
+        });
       });
     }
     if (detailScroll) {
@@ -8634,7 +9005,11 @@
 
       if (e.key === 'Escape') {
         if (state.gameOpen) {
-          exitGameScreen();
+          if (gameState.menuOpen) {
+            setGameMenuOpen(false);
+          } else {
+            exitGameScreen();
+          }
         } else if (state.modalStoryId) {
           closeDetailModal();
         } else if (state.searchOpen) {
@@ -8644,6 +9019,12 @@
         } else if (state.mode === 'space') {
           returnToHero();
         }
+        return;
+      }
+
+      if (state.gameOpen && !gameState.menuOpen && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        advanceGameBeat();
         return;
       }
 
